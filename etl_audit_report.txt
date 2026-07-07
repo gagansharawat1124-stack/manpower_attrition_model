@@ -1,0 +1,11 @@
+--- MANPOWER ATTRITION DATA QUALITY AUDIT REPORT ---
+Executed on: 2026-07-07 23:12:04
+
+PASS: No duplicate rows in staging_azure_hr.
+PASS: Numeric check passed. No negative income or working hours values.
+PASS: Date consistency validated. All exits occur after hire dates.
+PASS: Complete overlap. 100% of staging HR records matched with monthly attendance data.
+
+Pipeline Metrics:
+- Standardized Employee Records: 3520
+- SQLite Database Size Checked

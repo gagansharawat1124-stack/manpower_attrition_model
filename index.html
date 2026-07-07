@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manpower Analytics & Attrition Model Dashboard</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation & Filters -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i data-lucide="users" class="icon-logo"></i>
+                    <span>TalentPulse</span>
+                </div>
+                <div class="badge">Manpower AI</div>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Global Filters</h3>
+                
+                <div class="filter-group">
+                    <label for="dept-filter">Department</label>
+                    <div class="select-wrapper">
+                        <select id="dept-filter">
+                            <option value="ALL">All Departments</option>
+                            <option value="Sales">Sales</option>
+                            <option value="R&D">Research & Development</option>
+                            <option value="Human Resources">Human Resources</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="select-icon"></i>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label for="role-filter">Job Role</label>
+                    <div class="select-wrapper">
+                        <select id="role-filter">
+                            <option value="ALL">All Roles</option>
+                            <!-- Dynamically populated -->
+                        </select>
+                        <i data-lucide="chevron-down" class="select-icon"></i>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label for="risk-filter">Attrition Risk</label>
+                    <div class="select-wrapper">
+                        <select id="risk-filter">
+                            <option value="ALL">All Risk Levels</option>
+                            <option value="High">High Risk (>= 60%)</option>
+                            <option value="Medium">Medium Risk (35-59%)</option>
+                            <option value="Low">Low Risk (< 35%)</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="select-icon"></i>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label for="search-input">Search Employee</label>
+                    <div class="search-wrapper">
+                        <input type="text" id="search-input" placeholder="Search by name or ID...">
+                        <i data-lucide="search" class="search-icon"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="system-status">
+                    <div class="status-indicator online"></div>
+                    <span>ETL Pipeline: Active</span>
+                </div>
+                <button class="btn-refresh" id="btn-refresh-pipeline">
+                    <i data-lucide="refresh-cw"></i> Re-run Alteryx ETL
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Dashboard Header -->
+            <header class="main-header">
+                <div class="header-title">
+                    <h1>Manpower Analytics Dashboard</h1>
+                    <p class="subtitle">Predictive attrition modeling and proactive retention insights</p>
+                </div>
+                <div class="header-actions">
+                    <div class="export-group">
+                        <button class="btn-secondary" id="btn-export-csv">
+                            <i data-lucide="download"></i> Export High-Risk List
+                        </button>
+                    </div>
+                    <div class="date-badge">
+                        <i data-lucide="calendar"></i>
+                        <span id="latest-month-label">Reporting Period: YYYY-MM</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-grid">
+                
+                <!-- KPI Panel Row -->
+                <div class="kpi-container">
+                    <!-- KPI 1 -->
+                    <div class="kpi-card">
+                        <div class="kpi-icon-wrapper blue">
+                            <i data-lucide="users-2"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <span class="kpi-label">Active Headcount</span>
+                            <span class="kpi-value" id="kpi-headcount">-</span>
+                        </div>
+                    </div>
+                    
+                    <!-- KPI 2 -->
+                    <div class="kpi-card">
+                        <div class="kpi-icon-wrapper red">
+                            <i data-lucide="trending-up"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <span class="kpi-label">Annual Attrition Rate</span>
+                            <span class="kpi-value" id="kpi-attrition">-</span>
+                        </div>
+                    </div>
+                    
+                    <!-- KPI 3 -->
+                    <div class="kpi-card">
+                        <div class="kpi-icon-wrapper teal">
+                            <i data-lucide="smile"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <span class="kpi-label">Avg Satisfaction</span>
+                            <span class="kpi-value" id="kpi-satisfaction">-</span>
+                        </div>
+                    </div>
+                    
+                    <!-- KPI 4 -->
+                    <div class="kpi-card">
+                        <div class="kpi-icon-wrapper orange">
+                            <i data-lucide="alert-triangle"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <span class="kpi-label">High Risk Headcount</span>
+                            <span class="kpi-value" id="kpi-high-risk">-</span>
+                        </div>
+                    </div>
+
+                    <!-- KPI 5 -->
+                    <div class="kpi-card">
+                        <div class="kpi-icon-wrapper purple">
+                            <i data-lucide="dollar-sign"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <span class="kpi-label">Risk Exposure Cost</span>
+                            <span class="kpi-value" id="kpi-exposure-cost">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Layout Section -->
+                <div class="charts-layout">
+                    <!-- Attrition Rate Monthly Trend -->
+                    <div class="chart-card span-8">
+                        <div class="chart-header">
+                            <h2>Monthly Attrition Rate Trend</h2>
+                            <p class="chart-subtitle">Historical monthly attrition and active headcounts</p>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Risk Distribution Pie -->
+                    <div class="chart-card span-4">
+                        <div class="chart-header">
+                            <h2>Employee Risk Profile</h2>
+                            <p class="chart-subtitle">Calculated attrition risk segments</p>
+                        </div>
+                        <div class="chart-wrapper donut">
+                            <canvas id="riskDistributionChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Attrition by Department & Job Role -->
+                    <div class="chart-card span-6">
+                        <div class="chart-header">
+                            <h2>Annualized Attrition & Headcount</h2>
+                            <p class="chart-subtitle">Comparing departments by headcount size and attrition rates</p>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="deptChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Attrition Drivers -->
+                    <div class="chart-card span-6">
+                        <div class="chart-header">
+                            <h2>Key Attrition Risk Drivers</h2>
+                            <p class="chart-subtitle">Survey satisfaction & overtime hours by risk level</p>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="driversChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Data Table (High Attrition Risk Employees) -->
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="table-header-left">
+                            <h2>Proactive Attrition Risk Action Center</h2>
+                            <p class="chart-subtitle">Active employees ranked by predictive attrition risk score</p>
+                        </div>
+                        <div class="table-stats">
+                            <span class="table-count-label">Showing <span id="table-showing-count">0</span> employees</span>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table id="risk-employees-table">
+                            <thead>
+                                <tr>
+                                    <th data-sort="id">ID <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                                    <th data-sort="name">Name <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                                    <th data-sort="dept">Department <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                                    <th data-sort="role">Job Role <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                                    <th data-sort="salary">Salary <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                                    <th data-sort="satisfaction">Satisfaction <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                                    <th data-sort="risk_score">Risk Score <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                                    <th>Primary Risk Driver</th>
+                                    <th>Recommended Action</th>
+                                    <th class="action-column">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="risk-table-body">
+                                <!-- Dynamically populated -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="table-pagination">
+                        <button class="btn-page" id="btn-prev-page"><i data-lucide="chevron-left"></i> Prev</button>
+                        <span class="page-indicator">Page <span id="current-page">1</span> of <span id="total-pages">1</span></span>
+                        <button class="btn-page" id="btn-next-page">Next <i data-lucide="chevron-right"></i></button>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Notification system for retention trigger -->
+    <div id="toast-container"></div>
+
+    <!-- ETL Audit Report Modal -->
+    <div id="etl-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Alteryx ETL pipeline & Quality Audit Run</h2>
+                <button class="close-modal" id="btn-close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Standardizing data feeds and running database audits...</p>
+                <div class="loading-spinner-wrapper">
+                    <div class="spinner"></div>
+                </div>
+                <pre id="audit-log-content" class="audit-log-pre"></pre>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" id="btn-modal-close-ok">Dismiss</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core App JS -->
+    <script src="app.js"></script>
+</body>
+</html>
